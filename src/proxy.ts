@@ -53,8 +53,8 @@ export async function proxy(request: NextRequest) {
   const dilindungi = diAdmin || diMarketing;
 
   // getClaims memverifikasi JWT (bukan sekadar membaca cookie).
-  const { data: klaim } = await supabase.auth.getClaims();
-  const userId = klaim?.claims?.sub;
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth.user?.id;
 
   if (!userId) {
     return diLogin ? response : alihkan(urlLogin());

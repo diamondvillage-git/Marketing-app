@@ -1,12 +1,26 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/ui/page-title";
 import { ambilLog, ambilPerumahan, ambilProfilSemua } from "@/lib/admin/queries";
 import { wajibRole } from "@/lib/auth/session";
 import { AkunTabs } from "@/components/admin/akun-tabs";
+import { SkeletonHalaman } from "@/components/admin/skeleton-halaman";
 
 export const metadata: Metadata = { title: "Akun Marketing" };
 
-export default async function HalamanAkun() {
+export default function HalamanAkun() {
+  return (
+    <div className="space-y-6">
+      <PageTitle label="Admin" judul="Akun" kataKunci="marketing" deskripsi="Kelola akun marketing, riwayat perubahan, dan daftar perumahan." />
+      {/* Pengambilan data = data saat request, jadi harus di dalam <Suspense> (aturan Cache Components). */}
+      <Suspense fallback={<SkeletonHalaman />}>
+        <MuatAkun />
+      </Suspense>
+    </div>
+  );
+}
+
+async function MuatAkun() {
   const sesi = await wajibRole("admin");
   const [profil, perumahan, log] = await Promise.all([ambilProfilSemua(), ambilPerumahan(), ambilLog()]);
 
@@ -27,10 +41,5 @@ export default async function HalamanAkun() {
     aktor_nama: l.aktor_id ? (namaPerId.get(l.aktor_id) ?? "Akun dihapus") : "Sistem",
   }));
 
-  return (
-    <div className="space-y-6">
-      <PageTitle label="Admin" judul="Akun" kataKunci="marketing" deskripsi="Kelola akun marketing, riwayat perubahan, dan daftar perumahan." />
-      <AkunTabs akun={akun} perumahan={perumahan} riwayat={riwayat} aktorId={sesi.id} />
-    </div>
-  );
+  return <AkunTabs akun={akun} perumahan={perumahan} riwayat={riwayat} aktorId={sesi.id} />;
 }

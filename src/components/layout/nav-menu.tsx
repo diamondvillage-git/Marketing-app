@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Menu, Users, X } from "lucide-react";
+import { LayoutDashboard, Menu, Table2, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
-const IKON = { dashboard: LayoutDashboard, akun: Users } as const;
+const IKON = { dashboard: LayoutDashboard, summary: Table2, akun: Users } as const;
 
 export type ItemMenu = {
   href: string;
