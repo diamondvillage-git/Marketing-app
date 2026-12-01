@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/cn";
 import { bacaBulan, rentangValid } from "@/lib/admin/summary-rentang";
 
 /** Memilih rentang Tahun-Bulan lewat alamat (?dari=&sampai=), sehingga server memuat ulang datanya. */
-export function PemilihRentang({ dari, sampai }: { dari: string; sampai: string }) {
+export function PemilihRentang({ dari, sampai, basePath = "/admin/summary" }: { dari: string; sampai: string; basePath?: string }) {
   const router = useRouter();
   const [sedangPindah, mulaiPindah] = useTransition();
   const [nilai, setNilai] = useState({ dari, sampai });
@@ -21,7 +21,7 @@ export function PemilihRentang({ dari, sampai }: { dari: string; sampai: string 
     if (!a || !b) return setGalat("Pilih bulan dan tahun yang lengkap.");
     if (!rentangValid(a, b)) return setGalat("Rentang harus berurutan dan paling lama 60 bulan.");
     setGalat(undefined);
-    mulaiPindah(() => router.replace(`/admin/summary?dari=${baru.dari}&sampai=${baru.sampai}`));
+    mulaiPindah(() => router.replace(`${basePath}?dari=${baru.dari}&sampai=${baru.sampai}`));
   }
 
   return (

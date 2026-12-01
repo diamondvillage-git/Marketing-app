@@ -34,13 +34,26 @@ const TAB: { id: TabSummary; label: string }[] = [
   { id: "gabungan", label: "Gabungan" },
 ];
 const JENIS_GRUP = Object.keys(LABEL_JENIS) as JenisGrup[];
+/** Pengelompokan sederhana untuk marketing (data milik sendiri). */
+const JENIS_GRUP_PRIBADI: JenisGrup[] = ["bulan_tahun", "periode", "media"];
 const URUTAN_AWAL: Urutan = { kunci: "waktu", arah: "desc" };
 
 function semuaJalur(grup: Grup[]): string[] {
   return grup.flatMap((g) => [g.jalur, ...semuaJalur(g.anak)]);
 }
 
-export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: string; sampai: string }) {
+export function SummaryKlien({
+  data,
+  dari,
+  sampai,
+  pribadi = false,
+}: {
+  data: DataSummary;
+  dari: string;
+  sampai: string;
+  /** Tampilan marketing: tanpa filter Marketing, pengelompokan sederhana, lampiran lewat API sendiri. */
+  pribadi?: boolean;
+}) {
   const toast = useToast();
   const [tab, setTab] = useState<TabSummary>("gabungan");
   const [filter, setFilter] = useState<FilterSummary>(FILTER_KOSONG);
@@ -89,7 +102,7 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
     setMengekspor(format);
     try {
       const tabel = bangunTabelEkspor(tab, berurut, jenisGrup);
-      const nama = `summary-${tab}-${dari}-sd-${sampai}`;
+      const nama = `${pribadi ? "summary-saya" : "summary"}-${tab}-${dari}-sd-${sampai}`;
       if (format === "excel") await unduhExcel(tabel, nama);
       else unduhCsv(tabel, nama);
       toast.sukses(`File ${format === "excel" ? "Excel" : "CSV"} diunduh.`);
@@ -130,12 +143,12 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
 
       <Card>
         <CardContent className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className={cn("grid gap-3 sm:grid-cols-2", pribadi ? "lg:grid-cols-4" : "lg:grid-cols-5")}>
             <div className="relative sm:col-span-2 lg:col-span-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               <Input
                 aria-label="Cari"
-                placeholder="Cari marketing, perumahan…"
+                placeholder={pribadi ? "Cari perumahan, media…" : "Cari marketing, perumahan…"}
                 className="pl-9"
                 value={filter.cari}
                 onChange={(e) => ubahFilter({ cari: e.target.value })}
@@ -146,6 +159,7 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
               <option value="1">Periode 1</option>
               <option value="2">Periode 2</option>
             </Select>
+            {pribadi ? null : (
             <Select aria-label="Filter marketing" value={filter.marketingId ?? ""} onChange={(e) => ubahFilter({ marketingId: e.target.value || null })}>
               <option value="">Semua marketing</option>
               {data.pilihanMarketing.map((m) => (
@@ -154,6 +168,7 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
                 </option>
               ))}
             </Select>
+            )}
             <Select aria-label="Filter perumahan" value={filter.perumahan ?? ""} onChange={(e) => ubahFilter({ perumahan: e.target.value || null })}>
               <option value="">Semua perumahan</option>
               {data.pilihanPerumahan.map((p) => (
@@ -177,7 +192,7 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
               Kelompokkan:
             </span>
             <div role="group" aria-labelledby="label-kelompok" className="flex flex-wrap gap-2">
-              {JENIS_GRUP.map((jenis) => {
+              {(pribadi ? JENIS_GRUP_PRIBADI : JENIS_GRUP).map((jenis) => {
                 const urutKe = jenisGrup.indexOf(jenis) + 1;
                 return (
                   <button
@@ -249,6 +264,7 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
         onToggleGrup={toggleGrup}
         onBukaLampiran={setLampiran}
         adaDataAwal={sumber.length > 0}
+        pribadi={pribadi}
       />
 
       {berurut.length > 0 ? (
@@ -258,7 +274,7 @@ export function SummaryKlien({ data, dari, sampai }: { data: DataSummary; dari: 
         </div>
       ) : null}
 
-      {lampiran ? <ModalLampiran baris={lampiran} onTutup={() => setLampiran(null)} /> : null}
+      {lampiran ? <ModalLampiran baris={lampiran} onTutup={() => setLampiran(null)} endpoint={pribadi ? "/api/marketing/lampiran" : undefined} /> : null}
     </div>
   );
 }

@@ -11,14 +11,23 @@ import { formatUkuranFile } from "@/lib/utils/format";
 type Tautan = Record<string, string | null>;
 
 /** Lampiran evaluasi: gambar tampil sebagai pratinjau, dokumen dibuka atau diunduh lewat signed URL sementara. */
-export function ModalLampiran({ baris, onTutup }: { baris: BarisSummary; onTutup: () => void }) {
+export function ModalLampiran({
+  baris,
+  onTutup,
+  endpoint = "/api/admin/lampiran",
+}: {
+  baris: BarisSummary;
+  onTutup: () => void;
+  /** Alamat API signed URL: milik admin (bawaan) atau milik marketing. */
+  endpoint?: string;
+}) {
   const [tautan, setTautan] = useState<Tautan | null>(null);
   const [galat, setGalat] = useState<string>();
 
   useEffect(() => {
     const batal = new AbortController();
     const paths = baris.lampiran.map((l) => l.path);
-    fetch("/api/admin/lampiran", {
+    fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ paths }),
@@ -34,7 +43,7 @@ export function ModalLampiran({ baris, onTutup }: { baris: BarisSummary; onTutup
         setGalat(e instanceof Error ? e.message : "Gagal menyiapkan tautan file.");
       });
     return () => batal.abort();
-  }, [baris]);
+  }, [baris, endpoint]);
 
   return (
     <Modal

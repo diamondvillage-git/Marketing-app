@@ -35,7 +35,12 @@ type Kolom = {
   sel: (b: BarisSummary) => ReactNode;
 };
 
-function kolomTabel(tab: TabSummary, bukaLampiran: (b: BarisSummary) => void): Kolom[] {
+function kolomTabel(tab: TabSummary, bukaLampiran: (b: BarisSummary) => void, pribadi: boolean): Kolom[] {
+  const kolom = kolomSemua(tab, bukaLampiran);
+  return pribadi ? kolom.filter((k) => k.id !== "marketing") : kolom;
+}
+
+function kolomSemua(tab: TabSummary, bukaLampiran: (b: BarisSummary) => void): Kolom[] {
   const waktu: Kolom = {
     id: "waktu",
     label: "Periode",
@@ -152,10 +157,12 @@ type Props = {
   onToggleGrup: (jalur: string) => void;
   onBukaLampiran: (b: BarisSummary) => void;
   adaDataAwal: boolean;
+  /** Tampilan marketing: tanpa kolom Marketing dan dengan pesan kosong yang sesuai. */
+  pribadi?: boolean;
 };
 
-export function TabelSummary({ tab, baris, grup, urutan, onUrut, halaman, onHalaman, tertutup, onToggleGrup, onBukaLampiran, adaDataAwal }: Props) {
-  const kolom = kolomTabel(tab, onBukaLampiran);
+export function TabelSummary({ tab, baris, grup, urutan, onUrut, halaman, onHalaman, tertutup, onToggleGrup, onBukaLampiran, adaDataAwal, pribadi = false }: Props) {
+  const kolom = kolomTabel(tab, onBukaLampiran, pribadi);
   const bergrup = grup.length > 0;
 
   const jumlahItem = bergrup ? grup.length : baris.length;
@@ -204,7 +211,7 @@ export function TabelSummary({ tab, baris, grup, urutan, onUrut, halaman, onHala
     return adaDataAwal ? (
       <EmptyState judul="Tidak ada data yang cocok" pesan="Ubah atau kosongkan filter dan pencarian." />
     ) : (
-      <EmptyState judul="Belum ada data pada rentang ini" pesan="Ubah rentang bulan di atas, atau tunggu marketing mengisi pengajuan dan evaluasi." />
+      <EmptyState judul="Belum ada data pada rentang ini" pesan={pribadi ? "Ubah rentang bulan di atas, atau isi Pengajuan Dana dan Laporan Evaluasi lebih dulu." : "Ubah rentang bulan di atas, atau tunggu marketing mengisi pengajuan dan evaluasi."} />
     );
   }
 

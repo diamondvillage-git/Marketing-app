@@ -3,10 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Menu, Table2, Users, X } from "lucide-react";
+import { ClipboardCheck, LayoutDashboard, Menu, Table2, User, Users, Wallet, X } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
-const IKON = { dashboard: LayoutDashboard, summary: Table2, akun: Users } as const;
+const IKON = {
+  dashboard: LayoutDashboard,
+  summary: Table2,
+  akun: Users,
+  pengajuan: Wallet,
+  evaluasi: ClipboardCheck,
+  profil: User,
+} as const;
 
 export type ItemMenu = {
   href: string;
@@ -99,5 +106,38 @@ export function NavSeluler({ items }: { items: ItemMenu[] }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Navigasi bawah untuk HP (marketing): lima menu, target sentuh tinggi 56 px. Disembunyikan di layar lebar. */
+export function NavBawah({ items }: { items: ItemMenu[] }) {
+  const pathname = usePathname();
+  return (
+    <nav
+      aria-label="Menu utama"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-navy pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      <ul className="mx-auto grid max-w-xl" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+        {items.map((item) => {
+          const Ikon = IKON[item.ikon];
+          const aktif = sedangAktif(pathname, item);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={aktif ? "page" : undefined}
+                className={cn(
+                  "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold transition",
+                  aktif ? "text-gold" : "text-mist hover:text-white",
+                )}
+              >
+                <Ikon className="h-5 w-5" aria-hidden />
+                <span className="max-w-full truncate">{item.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

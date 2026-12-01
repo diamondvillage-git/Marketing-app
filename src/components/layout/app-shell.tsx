@@ -1,14 +1,25 @@
 import type { ReactNode } from "react";
 import type { SesiPengguna } from "@/lib/auth/session";
 import { Logo } from "./logo";
-import { NavSamping, NavSeluler, type ItemMenu } from "./nav-menu";
+import { NavBawah, NavSamping, NavSeluler, type ItemMenu } from "./nav-menu";
 import { TombolKeluar } from "./tombol-keluar";
 
 /**
  * Kerangka halaman terlindungi: header navy + (opsional) sidebar + area isi.
  * Admin: sidebar di desktop, menu geser di HP. Marketing: navigasi bawah ditambahkan di Tahap 4.
  */
-export function AppShell({ sesi, menu, children }: { sesi: SesiPengguna; menu?: ItemMenu[]; children: ReactNode }) {
+export function AppShell({
+  sesi,
+  menu,
+  navBawah = false,
+  children,
+}: {
+  sesi: SesiPengguna;
+  menu?: ItemMenu[];
+  /** true = menu tampil sebagai navigasi bawah di HP (marketing), bukan menu geser. */
+  navBawah?: boolean;
+  children: ReactNode;
+}) {
   const label = sesi.role === "admin" ? "Admin" : "Marketing";
 
   return (
@@ -16,7 +27,7 @@ export function AppShell({ sesi, menu, children }: { sesi: SesiPengguna; menu?: 
       <header className="bg-navy text-white">
         <div className="flex w-full items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
-            {menu ? <NavSeluler items={menu} /> : null}
+            {menu && !navBawah ? <NavSeluler items={menu} /> : null}
             <Logo gelap />
             <span className="hidden h-5 w-px bg-white/20 sm:block" aria-hidden />
             <span className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-mist sm:block">{label}</span>
@@ -32,10 +43,11 @@ export function AppShell({ sesi, menu, children }: { sesi: SesiPengguna; menu?: 
       </header>
       <div className="flex flex-1">
         {menu ? <NavSamping items={menu} /> : null}
-        <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+        <main className={`min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 ${navBawah ? "pb-24 md:pb-8" : ""}`}>
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>
+      {menu && navBawah ? <NavBawah items={menu} /> : null}
     </div>
   );
 }
