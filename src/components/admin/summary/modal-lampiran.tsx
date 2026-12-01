@@ -87,7 +87,7 @@ export function ModalLampiran({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold-dark hover:underline"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold-text hover:underline"
                     >
                       <ExternalLink className="h-4 w-4" aria-hidden />
                       {gambar ? "Buka ukuran penuh" : "Buka / unduh"}

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 /** Label kecil kapital berjarak lebar dengan garis emas di depannya. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn("flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-gold-dark", className)}>
+    <p className={cn("flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-gold-text", className)}>
       <span className="h-px w-8 bg-gold-dark" aria-hidden />
       {children}
     </p>
@@ -29,7 +29,7 @@ export function PageTitle({ label, judul, kataKunci, deskripsi, gelap, className
       {label ? <Eyebrow>{label}</Eyebrow> : null}
       <h1 className={cn("font-display text-2xl font-semibold uppercase leading-tight tracking-wide md:text-3xl", gelap ? "text-white" : "text-navy")}>
         {judul}
-        {kataKunci ? <> <span className="text-gold-dark">{kataKunci}</span></> : null}
+        {kataKunci ? <> <span className={gelap ? "text-gold" : "text-gold-text"}>{kataKunci}</span></> : null}
       </h1>
       {deskripsi ? <p className={cn("max-w-prose text-sm", gelap ? "text-mist" : "text-muted")}>{deskripsi}</p> : null}
     </header>

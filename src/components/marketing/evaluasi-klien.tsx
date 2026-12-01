@@ -241,6 +241,7 @@ function FormEvaluasi({
 
   async function lihat(path: string) {
     const jendela = window.open("", "_blank"); // dibuka dulu agar tidak diblokir popup
+    if (jendela) jendela.opener = null; // tab baru tidak boleh mengakses halaman ini
     const url = await bukaLampiranSaya(path);
     if (url && jendela) jendela.location.href = url;
     else {

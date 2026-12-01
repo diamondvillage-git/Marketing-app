@@ -24,6 +24,12 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#isi-utama"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-full focus:bg-gold-gradient focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-navy"
+      >
+        Lewati ke konten utama
+      </a>
       <header className="bg-navy text-white">
         <div className="flex w-full items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -43,7 +49,7 @@ export function AppShell({
       </header>
       <div className="flex flex-1">
         {menu ? <NavSamping items={menu} /> : null}
-        <main className={`min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 ${navBawah ? "pb-24 md:pb-8" : ""}`}>
+        <main id="isi-utama" tabIndex={-1} className={`min-w-0 flex-1 outline-none px-4 py-6 md:px-8 md:py-8 ${navBawah ? "pb-24 md:pb-8" : ""}`}>
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
       </div>

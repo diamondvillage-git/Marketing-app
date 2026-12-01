@@ -16,7 +16,8 @@
 
   --color-gold: #c9a227;      /* aksen */
   --color-gold-light: #e3c15a;/* awal gradasi tombol */
-  --color-gold-dark: #b8901f; /* akhir gradasi tombol */
+  --color-gold-dark: #b8901f; /* akhir gradasi tombol, garis, dan ikon */
+  --color-gold-text: #7d5f0d; /* emas untuk TEKS di latar terang (kontras >= 5:1); gold-dark hanya 2,6-3:1 */
 
   --color-cream: #f4f0e6;     /* latar halaman */
   --color-surface: #ffffff;   /* latar kartu */

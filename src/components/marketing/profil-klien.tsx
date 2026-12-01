@@ -227,6 +227,8 @@ function FormAkun({ username }: { username: string }) {
     setNilai(awal); // password tidak dibiarkan tersimpan di layar
     if (hasil.data.perluLogin) {
       toast.sukses("Akun diperbarui. Silakan login ulang dengan data baru.");
+      // Muat ulang penuh dengan sengaja: membuang state lama dan cookie sesi yang sudah tidak berlaku.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");
       return;
     }

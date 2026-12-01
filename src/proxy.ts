@@ -52,9 +52,12 @@ export async function proxy(request: NextRequest) {
   const diMarketing = path === RUTE_MARKETING || path.startsWith(`${RUTE_MARKETING}/`);
   const dilindungi = diAdmin || diMarketing;
 
-  // getClaims memverifikasi JWT (bukan sekadar membaca cookie).
-  const { data: auth } = await supabase.auth.getUser();
-  const userId = auth.user?.id;
+  // getClaims memverifikasi tanda tangan JWT (bukan sekadar membaca cookie). Dengan kunci penandatanganan
+  // asimetrik Supabase, ini dicek lokal tanpa round-trip ke server Auth; dengan kunci lama ia otomatis
+  // memakai pemeriksaan ke server. Status aktif/role tetap dicek ke tabel profiles di bawah, dan
+  // ambilSesi() (server) memverifikasi ulang dengan getUser().
+  const { data: klaim } = await supabase.auth.getClaims();
+  const userId = klaim?.claims.sub;
 
   if (!userId) {
     return diLogin ? response : alihkan(urlLogin());

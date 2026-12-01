@@ -3,11 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export default function GalatAdmin({ reset }: { error: Error; reset: () => void }) {
+export default function GalatAdmin({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <EmptyState
       judul="Halaman tidak dapat dimuat"
-      pesan="Terjadi gangguan saat mengambil data. Coba muat ulang. Jika berulang, periksa koneksi atau hak akses tabel di Supabase."
+      pesan={`Terjadi gangguan saat mengambil data. Coba muat ulang. Jika berulang, hubungi admin${error.digest ? ` dan sebutkan kode ${error.digest}` : ""}.`}
       aksi={<Button onClick={reset}>Muat ulang</Button>}
     />
   );
